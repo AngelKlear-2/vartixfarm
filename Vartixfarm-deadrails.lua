@@ -187,7 +187,7 @@ MainTab:CreateToggle({
         if value then
             local qot = getQueueOnTeleport()
             if qot then
-                local scriptUrl = "https://pastebin.com/raw/ВАШ_КОД_ЗДЕСЬ"
+                local scriptUrl = "https://raw.githubusercontent.com/AngelKlear-2/vartixfarm/refs/heads/main/Vartixfarm-deadrails.lua"
                 qot(string.format([[
                     if not game:IsLoaded() then game.Loaded:Wait() end
                     loadstring(game:HttpGet("%s"))()
