@@ -1,4 +1,41 @@
-local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+
+if not getgenv().VartixAuthed then
+    local AuthWindow = Fluent:CreateWindow({
+        Title = "VartixFarm Auth",
+        SubTitle = "Введите пароль",
+        TabWidth = 160,
+        Size = UDim2.fromOffset(300, 150),
+        Acrylic = true,
+        Theme = "Dark",
+        MinimizeKey = Enum.KeyCode.LeftControl
+    })
+    local AuthTab = AuthWindow:AddTab({ Title = "Авторизация", Icon = "lock" })
+    AuthTab:AddInput("KeyInput", {
+        Title = "Пароль",
+        Default = "",
+        Placeholder = "Vartix2026",
+        Numeric = false,
+        Finished = false,
+        Callback = function(Value) end
+    })
+    AuthTab:AddButton({
+        Title = "Войти",
+        Callback = function()
+            local key = AuthWindow:GetInput("KeyInput")
+            if key == "Vartix2026" then
+                getgenv().VartixAuthed = true
+                Fluent:Notify({ Title = "Успех", Content = "Авторизация пройдена", Duration = 3 })
+                task.wait(1)
+                AuthWindow:Destroy()
+                loadstring(game:HttpGet("https://raw.githubusercontent.com/AngelKlear-2/vartixfarm/refs/heads/main/Vartixfarm-deadrails.lua"))()
+            else
+                Fluent:Notify({ Title = "Ошибка", Content = "Неверный пароль", Duration = 3 })
+            end
+        end
+    })
+    return
+end
 
 getgenv().VartixFarm = getgenv().VartixFarm or {
     AutoExecute = true,
@@ -15,7 +52,7 @@ local function getQueueOnTeleport()
 end
 
 local function notify(title, content)
-    Rayfield:Notify({ Title = title, Content = content, Duration = 5, Image = 4483362458 })
+    Fluent:Notify({ Title = title, Content = content, Duration = 5 })
 end
 
 local function safeTeleport(targetPosition)
@@ -35,9 +72,7 @@ local function selectCowboyClass()
     if remotes then
         local equipClass = remotes:FindFirstChild("EquipClass")
         if equipClass then
-            pcall(function()
-                equipClass:FireServer("Cowboy")
-            end)
+            pcall(function() equipClass:FireServer("Cowboy") end)
             task.wait(1)
         end
     end
@@ -54,7 +89,6 @@ local function useSnakeOil()
     local backpack = player:FindFirstChild("Backpack")
     local char = player.Character
     if not backpack or not char then return end
-
     for _, tool in ipairs(backpack:GetChildren()) do
         if tool.Name:lower():find("snake") then
             tool.Parent = char
@@ -75,15 +109,12 @@ local function autoCollectBonds()
         local replicator = require(RS.Client.Universe.Replication.clientReplicator)
         local Remotes = require(RS.Shared.Universe.Remotes)
         local Event = RS.Shared.Universe.Network.RemoteEvent.Actionable
-
         local char = world:get_resource(comps.ClientStateResource).localCharacter
         if not char then return false end
-
         if not world:has(char, comps.Sack) then
             world:add(char, comps.Sack)
             world:set(char, comps.Sack, { contents = {}, maxContents = 10 })
         end
-
         local found = false
         for id = 1, 100000 do
             if world:has(id, comps.Storable) and world:get(id, comps.ObjectId) == "bond" then
@@ -99,11 +130,8 @@ local function autoCollectBonds()
         end
         return found
     end)
-    
-    if not success then
-        return false
-    end
-    return false 
+    if not success then return false end
+    return false
 end
 
 local function returnToLobby()
@@ -118,33 +146,25 @@ end
 local function startFarmLoop()
     if VF.Running then return end
     VF.Running = true
-
     task.spawn(function()
         while VF.Running do
             print("[VartixFarm] Начало нового цикла...")
             selectCowboyClass()
             buySnakeOil()
-
             local bondsAvailable = true
             while VF.Running and bondsAvailable do
                 local player = game:GetService("Players").LocalPlayer
                 local humanoid = player.Character and player.Character:FindFirstChild("Humanoid")
-                
                 if humanoid and humanoid.Health <= VF.HealThreshold then
                     useSnakeOil()
                 end
-
                 autoCollectBonds()
                 task.wait(1)
-                
                 if not VF.Running or (humanoid and humanoid.Health <= 0) then
                     bondsAvailable = false
                 end
             end
-
-            if VF.Running then
-                returnToLobby()
-            end
+            if VF.Running then returnToLobby() end
             task.wait(2)
         end
     end)
@@ -155,33 +175,21 @@ local function stopFarmLoop()
     print("[VartixFarm] Цикл остановлен")
 end
 
-local Window = Rayfield:CreateWindow({
-    Name = "VartixFarm | Dead Rails",
-    LoadingTitle = "VartixFarm",
-    LoadingSubtitle = "by VartixTM",
-    ConfigurationSaving = {
-        Enabled = true,
-        FolderName = "VartixFarm",
-        FileName = "Config"
-    },
-    KeySystem = true,
-    KeySettings = {
-        Title = "VartixFarm Auth",
-        Subtitle = "Введите пароль для доступа",
-        Note = "Пароль: Vartix2026",
-        FileName = "VartixKey",
-        SaveKey = true,
-        GrabKeyFromSite = false,
-        Key = {"Vartix2026"} 
-    }
+local Window = Fluent:CreateWindow({
+    Title = "VartixFarm | Dead Rails",
+    SubTitle = "by VartixTM",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = true,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl
 })
 
-local MainTab = Window:CreateTab("Главная", 4483362458)
+local MainTab = Window:AddTab({ Title = "Главная", Icon = "home" })
 
-MainTab:CreateToggle({
-    Name = "Авто-перезапуск при телепортации (Delta)",
-    CurrentValue = VF.AutoExecute,
-    Flag = "AutoExecute",
+MainTab:AddToggle("AutoExecute", {
+    Title = "Авто-перезапуск при телепортации (Delta)",
+    Default = VF.AutoExecute,
     Callback = function(value)
         VF.AutoExecute = value
         if value then
@@ -200,49 +208,46 @@ MainTab:CreateToggle({
     end
 })
 
-MainTab:CreateSlider({
-    Name = "Скорость телепортации",
-    Range = {5, 50},
-    Increment = 1,
-    Suffix = "",
-    CurrentValue = VF.TweenDuration,
-    Flag = "TweenDuration",
+MainTab:AddSlider("TweenDuration", {
+    Title = "Скорость телепортации",
+    Default = VF.TweenDuration,
+    Min = 5,
+    Max = 50,
+    Rounding = 0,
     Callback = function(value)
         VF.TweenDuration = value
     end
 })
 
-MainTab:CreateSlider({
-    Name = "Порог лечения (HP)",
-    Range = {10, 100},
-    Increment = 5,
-    Suffix = " HP",
-    CurrentValue = VF.HealThreshold,
-    Flag = "HealThreshold",
+MainTab:AddSlider("HealThreshold", {
+    Title = "Порог лечения (HP)",
+    Default = VF.HealThreshold,
+    Min = 10,
+    Max = 100,
+    Rounding = 0,
     Callback = function(value)
         VF.HealThreshold = value
     end
 })
 
-MainTab:CreateToggle({
-    Name = "Покупать Snake Oil",
-    CurrentValue = VF.BuyingSnakeOil,
-    Flag = "BuyingSnakeOil",
+MainTab:AddToggle("BuyingSnakeOil", {
+    Title = "Покупать Snake Oil",
+    Default = VF.BuyingSnakeOil,
     Callback = function(value)
         VF.BuyingSnakeOil = value
     end
 })
 
-MainTab:CreateButton({
-    Name = "▶ Запустить фарм",
+MainTab:AddButton({
+    Title = "▶ Запустить фарм",
     Callback = function()
         startFarmLoop()
         notify("VartixFarm", "Цикл фарма запущен")
     end
 })
 
-MainTab:CreateButton({
-    Name = "⏹ Остановить фарм",
+MainTab:AddButton({
+    Title = "⏹ Остановить фарм",
     Callback = function()
         stopFarmLoop()
         notify("VartixFarm", "Цикл фарма остановлен")
